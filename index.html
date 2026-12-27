@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PLAKO CHECKER</title>
+<meta name="claude:search" content="A neon pink and purple concept prototype of a VR wrist tablet for Gorilla Tag. Drag a simulated controller, press B to open or close the tablet, and filter demo players by verification status. It uses made-up data and is not a game mod.">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0614;--pink:#ff4fd8;--purple:#8b5cff;--text:#f5edff;--dim:#b7a6d6;--ok:#4dffb4;--bad:#ff6178;--unk:#ffd166;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg)}
+body{color:var(--text);font-family:'Chakra Petch',system-ui,sans-serif;overflow:hidden}
+#stage{position:relative;height:100%;min-height:630px;touch-action:none;background:radial-gradient(circle at 50% 30%,#2a1150,var(--bg) 65%)}
+.note{position:absolute;top:8px;width:100%;text-align:center;font-size:12px;color:var(--dim)}
+#tablet{position:absolute;left:0;top:0;width:min(340px,94%);padding:14px;border:2px solid var(--pink);border-radius:24px;background:rgba(30,14,55,.82);backdrop-filter:blur(12px);box-shadow:0 0 18px var(--pink),0 0 50px rgba(139,92,255,.5),inset 0 0 24px rgba(139,92,255,.35);transition:opacity .25s,scale .3s cubic-bezier(.2,1.4,.4,1)}
+#tablet.off{opacity:0;scale:.3;pointer-events:none}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:19px;letter-spacing:1px;text-shadow:0 0 10px var(--pink)}
+.fps{text-align:right;font-size:11px;color:var(--dim)}
+.fps b{display:block;font-size:26px;line-height:1;color:var(--text)}
+.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0 8px}
+button{font:inherit;color:var(--text);cursor:pointer}
+button:focus-visible{outline:2px solid #fff}
+.filters button{font-size:11px;padding:7px 0;border-radius:10px;border:1px solid #5a3b8a;background:transparent}
+.filters button[aria-pressed=true]{border-color:var(--pink);background:rgba(255,79,216,.22)}
+ul{list-style:none;height:240px;overflow-y:auto;touch-action:pan-y}
+li{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;margin-bottom:5px;border-radius:12px;background:rgba(255,255,255,.06);border-left:4px solid var(--c)}
+li small{display:block;font-size:11px;color:var(--dim)}
+.tag{font-size:12px;color:var(--c);white-space:nowrap}
+.verified{--c:var(--ok)}.unverified{--c:var(--bad)}.unknown{--c:var(--unk)}
+footer{font-size:11px;color:var(--dim);text-align:center;margin-top:6px}
+#hand{position:absolute;left:0;top:0;width:76px;height:76px;border-radius:50%;border:2px solid var(--purple);background:#1c0d36;box-shadow:0 0 22px var(--purple);display:grid;place-items:center;font-size:12px;text-align:center;cursor:grab}
+#b{position:absolute;right:16px;bottom:16px;width:64px;height:64px;border-radius:50%;border:2px solid var(--pink);background:#3a0f45;box-shadow:0 0 18px var(--pink);font-size:26px;font-weight:700;z-index:2}
+#b:active{scale:.9}
+@media (prefers-reduced-motion:reduce){#tablet{transition:none}}
+#tablet{padding:12px 14px 18px;border:3px solid transparent;border-radius:30px;background:linear-gradient(160deg,#3b2a55,#140b24 45%,#2a1c40) padding-box,linear-gradient(135deg,#ff4fd8,#8b5cff 40%,#ffb8f0 55%,#8b5cff 70%,#ff4fd8) border-box;box-shadow:0 2px 0 #6b4a99,0 7px 0 #2a1746,0 11px 0 #170b2b,0 22px 30px #000c,0 0 22px var(--pink),0 0 55px var(--purple);animation:glow 3s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 2px 0 #6b4a99,0 7px 0 #2a1746,0 11px 0 #170b2b,0 22px 30px #000c,0 0 34px var(--pink),0 0 75px var(--purple)}}
+.lens{width:46px;height:5px;margin:0 auto 9px;border-radius:5px;background:#05020a;box-shadow:inset 0 0 4px var(--purple),0 1px 0 #8a6bbd}
+.screen{position:relative;padding:12px;border-radius:18px;background:radial-gradient(circle at 20% 0,#35175c,#130a24 70%);border:1px solid #b56cff88;box-shadow:inset 0 3px 14px #000,inset 0 0 18px #8b5cff55}
+h1{font-size:17px}
+.fps{display:flex;align-items:baseline;gap:4px;padding:4px 10px;border-radius:20px;background:#05020a;border:1px solid var(--purple)}
+.fps b{display:inline;font-size:20px;min-width:2ch;font-variant-numeric:tabular-nums;color:var(--ok)}
+.tools{display:flex;gap:6px;margin-top:10px}
+.tools input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--text);background:#0006;border:1px solid #7b4fc0;border-radius:11px;padding:6px 10px}
+.tools input:focus{outline:2px solid var(--pink)}
+.tools button{width:40px;border-radius:11px;border:1px solid var(--pink);background:#ff4fd822;font-size:20px}
+.tools button span{display:block}
+.spin span{animation:spin .8s cubic-bezier(.4,0,.2,1)}
+@keyframes spin{to{rotate:360deg}}
+ul{height:200px;scroll-behavior:smooth;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--pink) transparent}
+.empty{justify-content:center;--c:var(--purple)}
+#settings{margin-top:8px;padding:8px 10px;border-radius:12px;border:1px solid var(--purple);font-size:13px}
+#settings label{display:flex;justify-content:space-between;padding:4px 0}
+#settings input{width:20px;height:20px;accent-color:var(--pink)}
+#settings:not([hidden])~ul{height:110px}
+.calm #tablet,.calm .spin span{animation:none}
+.nofps .fps{display:none}
+@media (prefers-reduced-motion:reduce){#tablet,.spin span{animation:none}ul{scroll-behavior:auto}}
+ul{height:175px}
+#msg{margin-top:8px;padding:8px;border-radius:13px;border:1px solid var(--ok);background:#4dffb414;box-shadow:0 0 12px #4dffb466,inset 0 0 12px #4dffb422;transition:opacity .25s,translate .25s,border-color .3s,box-shadow .3s,background .3s}
+#msg strong{display:block;font-size:15px;color:var(--ok);text-shadow:0 0 9px var(--ok);overflow-wrap:anywhere}
+#msg.alert{border-color:var(--pink);background:#ff4fd81f;box-shadow:0 0 16px var(--pink),inset 0 0 14px #ff4fd844}
+#msg.alert strong{color:var(--pink);text-shadow:0 0 9px var(--pink)}
+#msg.swap{opacity:0;translate:0 6px}
+.calm #msg{transition:none}
+@media (prefers-reduced-motion:reduce){#msg{transition:none}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <p class="note">Demo only. Not connected to Gorilla Tag.</p>
+  <section id="tablet" aria-label="PLAKO CHECKER tablet">
+    <div class="lens"></div>
+    <div class="screen">
+    <header>
+      <h1>PLAKO CHECKER</h1>
+      <div class="fps"><b id="fps">--</b>FPS (browser)</div>
+    </header>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Search players" aria-label="Search players">
+      <button id="refresh" aria-label="Refresh demo lobby"><span>↻</span></button>
+      <button id="gear" aria-label="Settings" aria-expanded="false"><span>⚙</span></button>
+    </div>
+    <div id="settings" hidden>
+      <label>Follow hand<input type="checkbox" id="follow" checked></label>
+      <label>Glow and spin animations<input type="checkbox" id="anim" checked></label>
+      <label>Show FPS<input type="checkbox" id="showfps" checked></label>
+      <label>Test alert style<input type="checkbox" id="test"></label>
+    </div>
+    <div class="filters" id="filters"></div>
+    <ul id="list"></ul>
+    <footer id="msg" role="status"><strong id="headline"></strong><span id="detail"></span></footer>
+    </div>
+  </section>
+  <div id="hand">Drag<br>hand</div>
+  <button id="b" aria-label="Toggle tablet (B button)">B</button>
+</main>
+<script>
+// 1. Demo players (made up)
+const pool = [
+  {name:'You',           status:'verified',   info:'Check passed'},
+  {name:'DemoBanana',    status:'verified',   info:'Check passed'},
+  {name:'DemoVines',     status:'unverified', info:'Check did not match'},
+  {name:'DemoRock',      status:'unknown',    info:'No data shared'},
+  {name:'DemoLeaf',      status:'unknown',    info:'No data shared'},
+  {name:'DemoMoss',      status:'verified',   info:'Check passed'},
+  {name:'DemoCave',      status:'unknown',    info:'No data shared'},
+  {name:'DemoCloud',     status:'verified',   info:'Check passed'},
+  {name:'DemoBranch',    status:'unverified', info:'Check did not match'},
+  {name:'DemoPebble',    status:'unknown',    info:'No data shared'}
+];
+let players = pool.slice(0, 8);
+const labels = {verified:'✓ Verified', unverified:'✕ Unverified', unknown:'? Unknown'};
+const $ = id => document.getElementById(id);
+
+// Lobby status. Only reports from a trusted checker count.
+// Empty for now: no real checker exists, so demo data can never name anyone.
+const TRUSTED_SOURCES = new Set();
+const safe = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const hasValidReport = p => p.status !== 'unknown' && p.report?.type === 'cheating'
+  && p.report.verified === true && TRUSTED_SOURCES.has(p.report.source);
+
+let shown = '', timer;
+function updateStatus(){
+  const caught = players.filter(hasValidReport).map(p => p.name);
+  const unknown = players.filter(p => p.status === 'unknown').length;
+  const test = $('test').checked;
+  const alert = test || caught.length > 0;
+  const headline = test ? 'TEST: Player detected: [USERNAME]'
+    : caught.length ? 'Player detected: ' + caught.join(', ')
+    : 'No one is cheating!';
+  const detail = test ? 'Style preview only. Nobody was detected.'
+    : `Simulated lobby. Based on verified reports only; ${unknown} unknown.`;
+  const next = headline + detail;
+  if (next === shown) return;
+  shown = next;
+  clearTimeout(timer);
+  $('msg').classList.add('swap');
+  timer = setTimeout(() => {
+    $('headline').textContent = headline;
+    $('detail').textContent = detail;
+    $('msg').classList.toggle('alert', alert);
+    $('msg').classList.remove('swap');
+  }, 250);
+}
+
+// A future checker calls this whenever results change
+function setLobbyResults(results){
+  players = results;
+  draw();
+}
+
+// 2. Player list and filter buttons
+let filter = 'all';
+function draw(){
+  $('filters').innerHTML = ['all','verified','unverified','unknown'].map(f => {
+    const count = players.filter(p => f === 'all' || p.status === f).length;
+    const title = f[0].toUpperCase() + f.slice(1);
+    return `<button data-f="${f}" aria-pressed="${f === filter}">${title} ${count}</button>`;
+  }).join('');
+  $('list').innerHTML = players
+    .filter(p => (filter === 'all' || p.status === filter) && p.name.toLowerCase().includes($('search').value.trim().toLowerCase()))
+    .map(p => `<li class="${p.status}"><div>${safe(p.name)}<small>${safe(p.info)}</small></div><span class="tag">${labels[p.status]}</span></li>`)
+    .join('') || '<li class="empty">No demo players match. Clear the search or pick All.</li>';
+  updateStatus();
+}
+$('filters').onclick = e => {
+  const button = e.target.closest('button');
+  if (button) { filter = button.dataset.f; draw(); }
+};
+draw();
+
+// 3. B button (tap it, or press B on a keyboard)
+const toggle = () => $('tablet').classList.toggle('off');
+$('b').onclick = toggle;
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'b' && !e.repeat && e.target.id !== 'search') toggle(); });
+
+// Search, refresh and settings
+$('search').oninput = () => { draw(); $('list').scrollTop = 0; };
+$('refresh').onclick = () => {
+  const btn = $('refresh');
+  btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin');
+  const others = pool.slice(1).sort(() => Math.random() - 0.5);
+  players = [pool[0], ...others.slice(0, 7)];
+  draw();
+  $('list').scrollTop = 0;
+};
+$('gear').onclick = () => {
+  const open = $('settings').hidden;
+  $('settings').hidden = !open;
+  $('gear').setAttribute('aria-expanded', open);
+};
+$('anim').onchange = e => document.body.classList.toggle('calm', !e.target.checked);
+$('showfps').onchange = e => document.body.classList.toggle('nofps', !e.target.checked);
+
+$('test').onchange = updateStatus;
+
+// 4. Drag the hand
+const stage = $('stage'), tablet = $('tablet'), hand = $('hand');
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
+let target = {x: stage.clientWidth / 2, y: stage.clientHeight - 90};
+let pos = {...target};
+let dragging = false;
+function move(e){
+  const box = stage.getBoundingClientRect();
+  target.x = clamp(e.clientX - box.left, 40, box.width - 40);
+  target.y = clamp(e.clientY - box.top, 120, box.height - 45);
+}
+hand.onpointerdown = e => { dragging = true; hand.setPointerCapture(e.pointerId); };
+hand.onpointermove = e => { if (dragging) move(e); };
+hand.onpointerup = hand.onpointercancel = () => dragging = false;
+
+// 5. Animation loop: smooth following + FPS counter
+let frames = 0, last = performance.now();
+function loop(now){
+  pos.x += (target.x - pos.x) * 0.14;
+  pos.y += (target.y - pos.y) * 0.14;
+  hand.style.transform = `translate(${pos.x - 38}px, ${pos.y - 38}px)`;
+  const w = tablet.offsetWidth, h = tablet.offsetHeight;
+  if ($('follow').checked) {
+  const x = clamp(pos.x - w / 2, 4, stage.clientWidth - w - 4);
+  const y = clamp(pos.y - h - 50, 30, stage.clientHeight - h - 4);
+  const tilt = clamp((target.x - pos.x) * 0.04, -5, 5);
+  tablet.style.transform = `translate(${x}px, ${y}px) perspective(900px) rotateX(5deg) rotateY(${tilt}deg)`;
+  }
+  frames++;
+  if (now - last >= 500) {
+    $('fps').textContent = Math.round(frames * 1000 / (now - last));
+    frames = 0; last = now;
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
